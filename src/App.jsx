@@ -32,7 +32,7 @@ import Attendance from "./pages/Attendance";
 export default function App() {
   return (
     <BrowserRouter>
-      <Navbar />
+      {/* <Navbar /> */}
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
