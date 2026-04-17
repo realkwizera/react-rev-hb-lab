@@ -1,34 +1,51 @@
 import React, { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function Register() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    role: ""
-  });
+  const [name, setName] = useState(null);
+  const [email, setEmail] = useState(null);
+  const [password, setPassword] = useState(null);
+  const [role, setRole] = useState(null);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null)
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     // Basic validation
-    if (!formData.name || !formData.email || !formData.password || !formData.role) {
-      alert("Please fill all fields");
+    if (!name || !email || !password || !role) {
+      setError("Please fill all fields");
       return;
     }
 
-    console.log("Registered Student:", formData);
-    alert(`Student ${formData.name} registered successfully!`);
+    try {
+      const response = axios.post("http://localhost:5000/add-user", {
+        name: name,
+        email: email,
+        password: password,
+        role: role
+      })
 
-    // Reset form
-    setFormData({ name: "", email: "", password: "", role: "" });
+      console.log(response)
+
+      if (response.status === 201) {
+        setSuccess(response.data.message);
+        setEmail("");
+        setName("");
+        setPassword("");
+        setRole("")
+        setTimeout(() => {
+          navigate("/login");
+        }, 3000);
+      }
+
+    } catch (error) {
+      setError(error.response.data.message);
+      console.error(error);
+    }
+
   };
 
   return (
@@ -41,15 +58,16 @@ export default function Register() {
           Register Student
         </h2>
 
-        {/* Name */}
+        {error && (<p className="bg-red-500 text-white p-2 px-3 border border-red-600 rounded-md">{error}</p>)}
+        {success && (<p className="bg-green-500 text-white p-2 px-3 border border-green-600 rounded-md">{success}</p>)}
         <div className="mb-4">
           <label className="block mb-1 text-gray-600">Full Name</label>
           <input
             type="text"
             name="name"
             placeholder="Enter student full name"
-            value={formData.name}
-            onChange={handleChange}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             className="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
             required
           />
@@ -62,8 +80,8 @@ export default function Register() {
             type="email"
             name="email"
             placeholder="example@gmail.com"
-            value={formData.email}
-            onChange={handleChange}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
             required
           />
@@ -76,8 +94,8 @@ export default function Register() {
             type="password"
             name="password"
             placeholder="Enter secure password"
-            value={formData.password}
-            onChange={handleChange}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
             required
           />
@@ -88,8 +106,8 @@ export default function Register() {
           <label className="block mb-1 text-gray-600">Role</label>
           <select
             name="role"
-            value={formData.role}
-            onChange={handleChange}
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
             className="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
             required
           >

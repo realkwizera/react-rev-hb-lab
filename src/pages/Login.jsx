@@ -35,7 +35,11 @@ export default function Login() {
         <button className="bg-blue-600 text-white w-full py-3 cursor-pointer rounded">
           Login
         </button>
+        <div className="mt-3 text-blue-400">
+        <a href="/register"> Create an account</a>
       </div>
+      </div>
+      
     </div>
   );
 }
